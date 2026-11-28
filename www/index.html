@@ -1266,8 +1266,8 @@ function celArm(th,mirror){
   +P+' fill="url(#'+id+')"/>'
   +'<g clip-path="url(#'+id+'c)"><path d="'+ARM_D+'" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.6" stroke-linejoin="round"/><rect x="0" y="52" width="100" height="48" fill="url(#'+id+'v)"/>'
   +'<ellipse cx="47" cy="59" rx="13" ry="6" fill="url(#'+id+'h)" transform="rotate(-22 47 59)"/><ellipse cx="36" cy="9" rx="8" ry="4" fill="url(#'+id+'h)" transform="rotate(-20 36 9)"/><ellipse cx="82" cy="58" rx="9" ry="5" fill="url(#'+id+'h)" transform="rotate(-30 82 58)" opacity=".8"/><ellipse cx="16" cy="48" rx="5" ry="9" fill="url(#'+id+'h)" transform="rotate(14 16 48)" opacity=".6"/></g></svg>';
- // ikona rysowana pięścią w lewo: lewe ramię odbijamy, żeby pięść była zwrócona do pucharu
- return mirror?arm:arm.replace('<svg ','<svg style="transform:scaleX(-1)" ')}
+ // ikona rysowana pięścią w lewo: bark przy pucharze, pięść na zewnątrz – prawe ramię odbijamy
+ return mirror?arm.replace('<svg ','<svg style="transform:scaleX(-1)" '):arm}
 
 function celTrophy(th,num){
  const id=Math.floor(Math.random()*1e6),st=th.tg,G='url(#g'+id+')',stops=st.map((c,i)=>'<stop offset="'+Math.round(i/(st.length-1)*100)+'%" stop-color="'+c+'"/>').join(''),rs=st.slice().reverse().map((c,i)=>'<stop offset="'+Math.round(i/(st.length-1)*100)+'%" stop-color="'+c+'"/>').join('');
