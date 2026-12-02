@@ -19,7 +19,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-appl
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
 #tabs{--f:0;position:sticky;top:env(safe-area-inset-top,0px);z-index:9;display:flex;gap:calc(6px + var(--f)*7px);padding:calc(10px - var(--f)*6px) calc(12px + var(--f)*8px) calc(10px - var(--f)*4px);background:color-mix(in srgb,var(--bg) calc((1 - var(--f))*100%),transparent);transform-origin:50% 0}
 #tabs .tab{border-radius:calc(12px + var(--f)*10px);box-shadow:0 calc(var(--f)*5px) calc(var(--f)*16px) rgba(0,0,0,calc(var(--f)*.16));-webkit-backdrop-filter:blur(calc(var(--f)*10px));backdrop-filter:blur(calc(var(--f)*10px))}
-#tabs .tab:not(.on){background:color-mix(in srgb,var(--card) calc(var(--f)*100%),transparent);opacity:calc(.85 + var(--f)*.15)}
+#tabs .tab:not(.on){background:color-mix(in srgb,var(--card) calc(70% + var(--f)*30%),transparent);opacity:1}
 main{max-width:560px;margin:auto;padding:0 12px calc(40px + var(--kb,0px))}
 .card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:0 0 12px}
 button{font:inherit;color:inherit;border:0;background:var(--ln);border-radius:10px;padding:9px 14px;cursor:pointer}
@@ -31,7 +31,7 @@ select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--
 .tab{flex:1;padding:6px 10px;border-radius:12px;font-weight:600;font-size:15px;letter-spacing:.03em;font-family:ui-rounded,"SF Pro Rounded","Avenir Next","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;transition:transform .18s cubic-bezier(.2,1.4,.4,1),opacity .25s,color .25s}
 .tab:active{transform:scale(.93)}
 .tab.on{background:var(--tx);color:var(--bg)}
-.tab:not(.on){color:var(--mu);opacity:.85}
+.tab{border:1px solid transparent}.tab:not(.on){color:color-mix(in srgb,var(--tx) 78%,var(--bg));opacity:1;border-color:color-mix(in srgb,var(--tx) 24%,transparent)}
 .tab.tfx{animation:tabpop .42s cubic-bezier(.2,1.5,.4,1)}
 @keyframes tabpop{0%{transform:scale(.88)}55%{transform:scale(1.07)}100%{transform:scale(1)}}
 @keyframes shk{0%,100%{transform:translateX(0)}15%{transform:translateX(-5px)}30%{transform:translateX(5px)}45%{transform:translateX(-4px)}60%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
@@ -50,6 +50,7 @@ select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--
 .day i{font-style:normal;font-size:9px;font-weight:500}.td{outline:2px solid var(--ac)}.sel{box-shadow:0 0 0 2px var(--tx)}
 .hd{text-align:center;font-size:11px;color:var(--mu);font-style:normal}
 .tb{width:100%;border-collapse:collapse;margin-top:8px}.tb td,.tb th{padding:7px 2px;text-align:right;border-top:1px solid var(--ln);font-size:14px}.tb td:first-child,.tb th:first-child{text-align:left}
+.pdd{border-top:1px solid var(--ln);padding:8px 0}.pdd summary{cursor:pointer;display:flex;gap:8px;align-items:center;justify-content:space-between;list-style:none}.pdd summary::-webkit-details-marker{display:none}.pdd summary::before{content:'▸';color:var(--mu);transition:transform .2s}.pdd[open] summary::before{transform:rotate(90deg)}.pdd summary b{flex:1}
 .tb .ib{display:inline-block;width:22px;height:22px;font-size:12px;margin-left:6px;vertical-align:middle}
 details{background:var(--card);border:1px solid var(--ln);border-radius:16px;margin-top:20px}summary{padding:14px;font-weight:700;cursor:pointer}#sb,#pb{padding:0 12px 12px}
 .ex{display:grid;grid-template-columns:1fr 62px 62px 40px;gap:6px;margin-top:8px}.ex .nm{grid-column:1/4}
@@ -566,8 +567,8 @@ function vCal(){
   h+='</div>';h+=gymCard()}
  return h}
 
-function agg(from){const r={t:0,s:0,rep:0,vol:0,g:{}};
- for(const[dt,e]of Object.entries(S.log)){if(dt<from||!valid(e))continue;r.t++;const gs=new Set();
+function agg(from,to){const r={t:0,s:0,rep:0,vol:0,g:{}};
+ for(const[dt,e]of Object.entries(S.log)){if(dt<from||(to&&dt>=to)||!valid(e))continue;r.t++;const gs=new Set();
   for(const x of Object.values(e.ex)){const ok=x.sets.filter(s=>s.ok);if(!ok.length)continue;gs.add(x.g);const G=r.g[x.g]||(r.g[x.g]={t:0,s:0,rep:0,vol:0});
    ok.forEach(s=>{const rp=+s.r||0,w=+s.w||0;r.s++;r.rep+=rp;r.vol+=rp*w;G.s++;G.rep+=rp;G.vol+=rp*w})}
   gs.forEach(g=>r.g[g].t++)}
@@ -636,14 +637,27 @@ function yearCard(){const Y=new Date().getFullYear(),dy=(Y%4===0&&(Y%100!==0||Y%
  let rc='',run=null,x=0;const flush=()=>{if(run)rc+=`<rect x="${run.s}" width="${x-run.s}" height="10" fill="${run.c}"/>`};
  for(let i=0;i<dy;i++){const d=new Date(Y,0,1+i),c=i>=el?'var(--ln)':set.has(ymd(d))?'#2f9e44':'#e03131';if(!run||run.c!==c){flush();run={s:i,c}}x=i+1}flush();
  return `<div class=card><b>Dni treningowe / nie treningowe w ${Y} roku</b><div style="margin-top:10px"><div class=yr><span class=yd style="background:#2f9e44"></span><span><b>${ks.length}</b> ${trW(ks.length)}</span></div><div class=yr><span class=yd style="background:#e03131"></span><span><b>${rest}</b> nie ${trW(rest)}</span></div><div class=yr><span class=yd style="background:transparent;border:1.5px solid #2f9e44"></span><span><b>${(ks.length/Math.max(1,el)*100).toFixed(1).replace('.',',')}%</b> treningowych</span></div></div><svg class=gx viewBox="0 0 ${dy} 10" preserveAspectRatio="none" style="width:100%;height:12px;margin-top:8px;border-radius:6px;display:block">${rc}</svg><div class=mu style="margin-top:8px">Najdłuższa przerwa między treningami: <b>${ks.length?dniS(best):'–'}</b></div>${lastTrain()}</div>`}
+const pl3=(n,a,b,c)=>n===1?a:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?b:c,pTr=n=>n+' '+pl3(n,'trening','treningi','treningów'),pSe=n=>n+' '+pl3(n,'seria','serie','serii'),pRe=n=>nf(n)+' '+pl3(n,'powtórzenie','powtórzenia','powtórzeń');
+let ps='m';
+function periodList(){const ks=vkeys(),out=[],cap=t=>t.charAt(0).toUpperCase()+t.slice(1),now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),f0=ks.length?pd(ks[0]):t0,fmt=(d,o)=>d.toLocaleDateString('pl-PL',o);
+ if(ps=='m'){for(let d=new Date(f0.getFullYear(),f0.getMonth(),1);d<=t0;d=new Date(d.getFullYear(),d.getMonth()+1,1))out.push({from:ymd(d),to:ymd(new Date(d.getFullYear(),d.getMonth()+1,1)),lb:cap(fmt(d,{month:'long',year:'numeric'}))})}
+ else if(ps=='y'){for(let y=f0.getFullYear();y<=t0.getFullYear();y++)out.push({from:y+'-01-01',to:(y+1)+'-01-01',lb:String(y)})}
+ else{const m=new Date(f0.getFullYear(),f0.getMonth(),f0.getDate());m.setDate(m.getDate()-((m.getDay()+6)%7));
+  for(let d=m;d<=t0;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+7)){const e=new Date(d.getFullYear(),d.getMonth(),d.getDate()+7),l=new Date(e.getFullYear(),e.getMonth(),e.getDate()-1);out.push({from:ymd(d),to:ymd(e),lb:'Tydzień '+fmt(d,{day:'numeric',month:'short'})+' – '+fmt(l,{day:'numeric',month:'short',year:'numeric'})})}}
+ return out.reverse()}
+function periodCard(){const L=periodList();
+ let h=`<div class=card><b>Podsumowanie</b><div class=row style="margin:8px 0">${[['w','Tygodnie'],['m','Miesiące'],['y','Lata']].map(([k,l])=>`<button class="chip ${ps==k?'on':''}" onclick="ps='${k}';render()">${l}</button>`).join('')}</div>`;
+ h+=L.length?L.map((p,i)=>{const a=agg(p.from,p.to),gk=Object.keys(a.g).sort((x,y)=>a.g[y].s-a.g[x].s);
+  return `<details class=pdd ${i==0?'open':''}><summary><b>${esc(p.lb)}</b><span class=mu>${pTr(a.t)} · ${pSe(a.s)}</span></summary><table class=tb>${[['Treningi',a.t],['Serie',a.s],['Powtórzenia',a.rep],['Tonaż (kg)',a.vol]].map(([l,v])=>`<tr><td>${l}</td><td>${nf(v)}</td></tr>`).join('')}</table>${gk.length?`<div style="margin-top:8px"><b>Na partię mięśniową</b>${gk.map(g=>`<div class=ln><b style="color:${gc(g)}">${esc(g)}</b> · ${pTr(a.g[g].t)} · ${pSe(a.g[g].s)} · ${pRe(a.g[g].rep)}</div>`).join('')}</div>`:''}</details>`}).join(''):'<div class=mu>Brak danych.</div>';
+ return h+'</div>'}
 function vStats(){
  const now=new Date(),wk=new Date(now.getFullYear(),now.getMonth(),now.getDate());wk.setDate(wk.getDate()-((now.getDay()+6)%7));
  const F={w:ymd(wk),m:ymd(new Date(now.getFullYear(),now.getMonth(),1)),y:now.getFullYear()+'-01-01',a:'0'},A={};for(const k in F)A[k]=agg(F[k]);
- let h=goalCard()+`<div class=card><b>Podsumowanie</b><table class=tb><tr><th></th><th>Tydz.</th><th>Mies.</th><th>Rok</th><th>Razem</th></tr>${[['Treningi','t'],['Serie','s'],['Powtórzenia','rep'],['Tonaż (kg)','vol']].map(([l,k])=>`<tr><td>${l}</td>${['w','m','y','a'].map(p=>`<td>${nf(A[p][k])}</td>`).join('')}</tr>`).join('')}</table></div>`;
+ let h=goalCard()+periodCard();
  h+=yearCard();
  const G=A[per].g,gk=Object.keys(G).sort((a,b)=>G[b].s-G[a].s),gm=Math.max(1,...gk.map(g=>G[g].s));
  h+=`<div class=card><b>Partie mięśniowe</b><div class=row style="margin:8px 0">${[['w','Tydzień'],['m','Miesiąc'],['y','Rok'],['a','Razem']].map(([k,l])=>`<button class="chip ${per==k?'on':''}" onclick="per='${k}';render()">${l}</button>`).join('')}</div>`;
- h+=gk.length?gk.map(g=>`<div style="margin-bottom:10px"><div class=row><b style="color:${gc(g)}">${esc(g)}</b><span class=sp></span><span class=mu>${G[g].t} trening. · ${G[g].s} serii · ${nf(G[g].rep)} powt. · ${nf(G[g].vol)} kg</span></div><div class="bar sb"><div style="width:${G[g].s/gm*100}%;background:${gc(g)}"></div></div></div>`).join(''):'<div class=mu>Brak danych w tym okresie.</div>';
+ h+=gk.length?gk.map(g=>`<div style="margin-bottom:10px"><div class=row><b style="color:${gc(g)}">${esc(g)}</b><span class=sp></span><span class=mu>${pTr(G[g].t)} · ${pSe(G[g].s)} · ${pRe(G[g].rep)} · ${nf(G[g].vol)} kg</span></div><div class="bar sb"><div style="width:${G[g].s/gm*100}%;background:${gc(g)}"></div></div></div>`).join(''):'<div class=mu>Brak danych w tym okresie.</div>';
  h+='</div>';
  const TP={w:tAgg(F.w),m:tAgg(F.m),y:tAgg(F.y),a:tAgg(F.a)},T=TP[per],PN={w:'tydzień',m:'miesiąc',y:'rok',a:'razem'};
  const tc=k=>TP[k].n?hmin(TP[k].min/TP[k].n):'–',tt=k=>TP[k].n?(TP[k].min/60).toFixed(1)+' h':'–',tn=k=>TP[k].n;
