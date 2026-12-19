@@ -828,8 +828,9 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(!isF((document.activ
 [$('#pd'),$('#sd')].forEach(el=>el.querySelector('summary').addEventListener('click',()=>{const pin=()=>{if(!el.open)return;glide(el.getBoundingClientRect().top+scrollY-66)};setTimeout(pin,30);setTimeout(pin,400)}));
 $('#pb').addEventListener('click',e=>{const sm=e.target.closest('summary');if(!sm)return;const d=sm.parentElement;if(!d||!d.classList.contains('tr'))return;const pin=()=>{if(!d.open)return;glide(d.getBoundingClientRect().top+scrollY-66)};setTimeout(pin,30);setTimeout(pin,400)});
 const GYMS_DEF=[
+{n:'Xtreme Fitness Białystok – Andersa',a:'ul. Generała Władysława Andersa, 15-113 Białystok',p:'512 749 627',tel:'512749627',u:'https://www.xtremefitness.pl/kluby/XF_Bialystok_Andersa',src:1,dt:'19.12.2026',upd:1,h:[['05:00','23:00'],['05:00','23:00'],['05:00','23:00'],['05:00','23:00'],['05:00','23:00'],['08:00','20:00'],['08:00','20:00']]},
+{n:'Well Fitness Biała',a:'ul. Czesława Miłosza 2, 15-265 Białystok (CH Biała)',p:'880 058 761',tel:'880058761',u:'https://wellfitness.pl/silownia/bialystok/ch-biala',src:1,dt:'19.12.2026',upd:1,h24:1,note:'Klub otwarty 24/7. Recepcja: pon.–pt. 06:00–22:00, sob.–niedz. 10:00–18:00.',h:Array(7).fill(['00:00','24:00'])},
 {n:'Xtreme Fitness Białystok – Jaśminowa',a:'ul. Jaśminowa 58, 15-814 Białystok',p:'725 025 320',tel:'725025320',u:'https://www.xtremefitness.pl/kluby/XF_Bialystok',src:1,h:[['06:00','23:00'],['06:00','23:00'],['06:00','23:00'],['06:00','23:00'],['06:00','23:00'],['08:00','20:00'],['08:00','18:00']]},
-{n:'Xtreme Fitness Białystok – Andersa',a:'ul. Andersa, Białystok',h:Array(7).fill(null)},
 {n:'Maniac Gym',a:'ul. Warszawska 79A, 15-201 Białystok',p:'+48 85 740 69 31',tel:'+48857406931',u:'https://maniacgym.pl/',src:1,ex:['2026-11-01','2026-11-11'],note:'1 i 11 listopada klub nieczynny (wg strony klubu).',h:[['06:45','22:00'],['06:45','22:00'],['06:45','22:00'],['06:45','22:00'],['06:45','22:00'],['08:00','19:00'],['10:00','18:00']]}
 ];
 const WD=['Pon','Wt','Śr','Czw','Pt','Sob','Nd'];
@@ -838,6 +839,7 @@ const tmin=t=>{const[h,m]=t.split(':');return (+h)*60+(+m)};
 const dayIdx=d=>(d.getDay()+6)%7;
 function gStatus(i,d){d=d||new Date();const g=S.gyms[i],h=gyH(i),today=ymd(d)===ymd(new Date()),x=h[dayIdx(d)];
  if(!h.some(Boolean))return{k:'none',t:''};
+ if(g.h24&&!(g.ex&&g.ex.includes(ymd(d))))return{k:'open',t:'Otwarte całą dobę'};
  if(g.ex&&g.ex.includes(ymd(d)))return{k:'closed',t:'Dzień wolny'};
  if(!x)return{k:'closed',t:today?'Dziś zamknięte':'Zamknięta tego dnia'};
  if(!today)return{k:'open',t:'Otwarta tego dnia'};
@@ -855,6 +857,7 @@ function gymCard(){if(!S.gyms.length)return '<div class=card><div class=mu>Brak 
 setInterval(()=>{if(tab=='c'&&cs&&!cf)render()},60000);
 const SOC=[
 {n:'Xtreme Fitness Białystok – Jaśminowa',ig:'https://www.instagram.com/xfg_bialystokjasminowa',fb:'https://www.facebook.com/share/1F9vPpcTe1/'},
+{n:'Well Fitness Biała',ig:'https://www.instagram.com/wellfitnesspolska/',fb:'https://www.facebook.com/WellFitnessBialystokCHBiala'},
 {n:'Xtreme Fitness Białystok – Andersa',ig:'https://www.instagram.com/xfg_bialystokandersa',fb:'https://www.facebook.com/share/1E4BTQMGuK/'},
 {n:'Maniac Gym',ig:'https://www.instagram.com/maniacgym.bialystok',fb:'https://www.facebook.com/share/1UNigXkuHQ/'}];
 const ICO_IG='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="currentColor"/></svg>';
@@ -869,15 +872,19 @@ function ginfo(i){const g=S.gyms[i],hh=gyH(i),di=dayIdx(new Date()),any=hh.some(
  <div class=mu style="margin-top:4px">${esc(g.a)}</div>
  ${g.tel?`<div style="margin-top:6px"><a href="tel:${g.tel}" style="color:var(--ac);text-decoration:none">${esc(g.p)}</a></div>`:''}
  <div style="margin-top:14px;font-weight:700">Godziny otwarcia</div>
- <table class=tb>${WD.map((w,d)=>{const x=hh[d];return `<tr style="${d===di?'color:var(--ac);font-weight:700':''}"><td>${w}</td><td>${x?x[0]+' – '+x[1]:(any?'zamknięte':'—')}</td></tr>`}).join('')}</table>
- <div class=mu style="margin-top:10px;font-size:12px">${g.src?'Źródło: strona klubu, stan na 8.11.2026.':'Brak danych o godzinach.'}</div>
+ <table class=tb>${WD.map((w,d)=>{const x=hh[d];return `<tr style="${d===di?'color:var(--ac);font-weight:700':''}"><td>${w}</td><td>${x?(g.h24?'całą dobę':x[0]+' – '+x[1]):(any?'zamknięte':'—')}</td></tr>`}).join('')}</table>
+ <div class=mu style="margin-top:10px;font-size:12px">${g.src?'Źródło: strona klubu, stan na '+(g.dt||'8.11.2026')+'.':'Brak danych o godzinach.'}</div>
  ${g.note?`<div class=mu style="margin-top:6px;font-size:12px">Uwaga: ${esc(g.note)}</div>`:''}
  <div class=socrow>${socRow(g)}${g.u?`<a class=soc href="${g.u}" target=_blank rel=noopener aria-label="Strona klubu">${ICO_WWW}<span>Strona klubu</span></a>`:''}</div>
  </div>`;
  $('#md').style.display='flex'}
 const nextEx=()=>{const e=S.log[today()],L=exs(e);for(let i=0;i<L.length;i++){const x=L[i],ss=e&&e.ex[x.n]?e.ex[x.n].sets:def(x);if(!ss.every(t=>t.ok))return i}return -1};
 const pinNext=()=>{if(tab!='t')return;const k=nextEx();if(k<0)return;const el=document.getElementById('ex'+k);if(!el)return;glide(el.getBoundingClientRect().top+scrollY-66)};
-if(!S.gyms){S.gyms=JSON.parse(JSON.stringify(GYMS_DEF));save()}
+if(!S.gyms){S.gyms=JSON.parse(JSON.stringify(GYMS_DEF));S.gv=2;save()}
+else if(S.gv!==2){/* jednorazowa aktualizacja: Andersa (dane + godziny) i Well Fitness na górę listy */
+ const def=JSON.parse(JSON.stringify(GYMS_DEF)),cur=S.gyms.slice(),top=[];
+ def.forEach(d=>{if(!d.upd)return;const o=cur.find(g=>g.n===d.n);if(o){Object.assign(o,d);cur.splice(cur.indexOf(o),1)}top.push(o||d)});
+ S.gyms=top.concat(cur);S.gv=2;save()}
 let defPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();defPrompt=e});
 window.addEventListener('appinstalled',()=>{defPrompt=null;rs()});
@@ -1065,9 +1072,7 @@ function recSet(n){const t=today();let w=0,r=0;for(const[k,e]of Object.entries(S
 function planRow(x,e){const o=recSet(x.n),rt=o?'Rekord – '+(o.w>0?f1(o.w)+' kg × '+o.r:o.r+' powt.'):'',rm=recMax(x.n),tm=topW(e,x.n),
  nr=rm>0&&tm>rm?'<div style="text-align:right;font-size:12px;font-weight:700;color:var(--ok);margin-top:2px">🏆 Nowy rekord '+f1(tm)+' kg</div>':'';
  return '<div class=mu style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:2px;line-height:1.25;font-size:11px"><span>plan '+x.s+'×'+x.r+'</span><span style="text-align:right">'+rt+'</span></div>'+nr}
-function afill(i,j){const a=mat(i),s=a[j],w=s.w,wn=parseFloat(w);if(!(wn>0))return;
- if(s.p>0&&wn!==s.p){const d=wn-s.p;for(let k=j+1;k<a.length;k++){const q=a[k];if(!q.ok&&!q.af&&q.p>0&&parseFloat(q.w)===q.p){q.w=Math.max(0,Math.round((q.p+d)*10)/10);q.p=q.w}}} s.p=wn; /* podniesienie/obniżenie ciężaru względem poprzedniego treningu przesuwa o tę samą różnicę kolejne zapisane serie */
- for(let k=j+1;k<a.length;k++)if(!a[k].ok&&(!(parseFloat(a[k].w)>0)||a[k].af)){a[k].w=w;a[k].af=1}} /* przenosi ciężar tylko do pustych lub wcześniej auto-wypełnionych serii – wartości z poprzedniego treningu zostają */
+function afill(i,j){/* ciężar wpisany w jednej serii nie zmienia już pozostałych serii – każda seria ma swój własny ciężar */}
 let AC=null;
 function audioUnlock(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=AC||new C();if(AC.state==='suspended')AC.resume()}catch(e){}}
 ['touchstart','pointerdown','keydown'].forEach(ev=>addEventListener(ev,audioUnlock,{passive:true}));
