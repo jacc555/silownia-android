@@ -1072,7 +1072,10 @@ function recSet(n){const t=today();let w=0,r=0;for(const[k,e]of Object.entries(S
 function planRow(x,e){const o=recSet(x.n),rt=o?'Rekord – '+(o.w>0?f1(o.w)+' kg × '+o.r:o.r+' powt.'):'',rm=recMax(x.n),tm=topW(e,x.n),
  nr=rm>0&&tm>rm?'<div style="text-align:right;font-size:12px;font-weight:700;color:var(--ok);margin-top:2px">🏆 Nowy rekord '+f1(tm)+' kg</div>':'';
  return '<div class=mu style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:2px;line-height:1.25;font-size:11px"><span>plan '+x.s+'×'+x.r+'</span><span style="text-align:right">'+rt+'</span></div>'+nr}
-function afill(i,j){/* ciężar wpisany w jednej serii nie zmienia już pozostałych serii – każda seria ma swój własny ciężar */}
+function afill(i,j){const a=mat(i),s=a[j],w=s.w,wn=parseFloat(w);if(!(wn>0))return;
+ /* po wykonaniu serii z WIĘKSZYM ciężarem kolejne serie dostają tyle samo kg; zmniejszenie ciężaru nie zmienia pozostałych serii */
+ if(s.p>0&&wn>s.p){const d=wn-s.p;for(let k=j+1;k<a.length;k++){const q=a[k];if(!q.ok&&!q.af&&q.p>0&&parseFloat(q.w)===q.p){q.w=Math.max(0,Math.round((q.p+d)*10)/10);q.p=q.w}}} s.p=wn;
+ for(let k=j+1;k<a.length;k++)if(!a[k].ok&&(!(parseFloat(a[k].w)>0)||a[k].af)&&wn>(parseFloat(a[k].w)||0)){a[k].w=w;a[k].af=1}}
 let AC=null;
 function audioUnlock(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=AC||new C();if(AC.state==='suspended')AC.resume()}catch(e){}}
 ['touchstart','pointerdown','keydown'].forEach(ev=>addEventListener(ev,audioUnlock,{passive:true}));
